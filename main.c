@@ -10,15 +10,11 @@
 #include <GLFW/glfw3.h>
 #include <stdio.h>
 #include <string.h>
-#include <uthash.h>
 #include "perlin/perlin.h"
 #include "camera.h"
 
 #define ROZ_DYNAMIC_ARRAY_IMPLEMENTATION
-#include <roz_array.h>
-
-#define TINYOBJ_LOADER_C_IMPLEMENTATION
-#include <tinyobj_loader_c.h>
+#include "includes/roz_array.h"
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 960
@@ -595,77 +591,77 @@ void read_file_callback(void*ctx, const char* filename, int is_mtl, const char* 
     (*buf)[*len] = '\0';
     fclose(fp);
 }
-void loadModel(){
-
-  typedef struct {
-    uint64_t id;
-    uint32_t index;
-    UT_hash_handle hh;
-  } vert_hash;
-
-  vert_hash* vhash = NULL;
-
-  app->vertices = arr_create(sizeof(Vertex));
-  app->indices = arr_create(sizeof(uint32_t));
-  tinyobj_attrib_t attrib;
-
-  tinyobj_shape_t* shapes = NULL;
-  size_t num_shapes = 0;
-  tinyobj_material_t* materials = NULL;
-  size_t num_mats = 0;
-
-  int success = tinyobj_parse_obj(
-      &attrib,
-      &shapes,
-      &num_shapes,
-      &materials,
-      &num_mats,
-      MODEL_PATH,
-      read_file_callback,
-      NULL,
-      TINYOBJ_FLAG_TRIANGULATE
-  );
-
-  if(success != TINYOBJ_SUCCESS){
-    fprintf(stderr, "failed to load obj error %d \n", success);
-    throw("");
-  }
-  uint32_t vertCounter = 0;
-  for(int i = 0; i < attrib.num_faces; i++){
-    tinyobj_vertex_index_t index = attrib.faces[i];
-    uint64_t unique_key = ((uint64_t)(uint32_t)index.v_idx << 32) | (uint32_t)(index.vt_idx);
-
-    Vertex v = {0};
-
-    v.pos[0] = attrib.vertices[3 * index.v_idx + 0];
-    v.pos[1] = attrib.vertices[3 * index.v_idx + 1];
-    v.pos[2] = attrib.vertices[3 * index.v_idx + 2];
-
-    v.texCoord[0] = attrib.texcoords[2 * index.vt_idx + 0];
-    v.texCoord[1] = 1.0f - attrib.texcoords[2 * index.vt_idx + 1];
-
-    // arr_push(&app->vertices, &v);
-    // arr_push(&app->indices, &i);
-    vert_hash* existing;
-    HASH_FIND(hh, vhash, &unique_key, sizeof(uint64_t), existing);
-    if(!existing){
-      vert_hash* newVert = malloc(sizeof(vert_hash));
-      newVert->id = unique_key;
-      newVert->index = vertCounter++;
-      arr_push(&app->vertices, &v);
-      arr_push(&app->indices, &newVert->index);
-      HASH_ADD(hh, vhash, id, sizeof(uint64_t), newVert);
-    }else{
-      arr_push(&app->indices, &existing->index);
-    }
-  }
-  vert_hash *current, *temp;
-  HASH_ITER(hh, vhash, current, temp){
-    HASH_DEL(vhash, current);
-    free(current);
-  }
-  HASH_CLEAR(hh, vhash);
-}
+// void loadModel(){
+//
+//   typedef struct {
+//     uint64_t id;
+//     uint32_t index;
+//     UT_hash_handle hh;
+//   } vert_hash;
+//
+//   vert_hash* vhash = NULL;
+//
+//   app->vertices = arr_create(sizeof(Vertex));
+//   app->indices = arr_create(sizeof(uint32_t));
+//   tinyobj_attrib_t attrib;
+//
+//   tinyobj_shape_t* shapes = NULL;
+//   size_t num_shapes = 0;
+//   tinyobj_material_t* materials = NULL;
+//   size_t num_mats = 0;
+//
+//   int success = tinyobj_parse_obj(
+//       &attrib,
+//       &shapes,
+//       &num_shapes,
+//       &materials,
+//       &num_mats,
+//       MODEL_PATH,
+//       read_file_callback,
+//       NULL,
+//       TINYOBJ_FLAG_TRIANGULATE
+//   );
+//
+//   if(success != TINYOBJ_SUCCESS){
+//     fprintf(stderr, "failed to load obj error %d \n", success);
+//     throw("");
+//   }
+//   uint32_t vertCounter = 0;
+//   for(int i = 0; i < attrib.num_faces; i++){
+//     tinyobj_vertex_index_t index = attrib.faces[i];
+//     uint64_t unique_key = ((uint64_t)(uint32_t)index.v_idx << 32) | (uint32_t)(index.vt_idx);
+//
+//     Vertex v = {0};
+//
+//     v.pos[0] = attrib.vertices[3 * index.v_idx + 0];
+//     v.pos[1] = attrib.vertices[3 * index.v_idx + 1];
+//     v.pos[2] = attrib.vertices[3 * index.v_idx + 2];
+//
+//     v.texCoord[0] = attrib.texcoords[2 * index.vt_idx + 0];
+//     v.texCoord[1] = 1.0f - attrib.texcoords[2 * index.vt_idx + 1];
+//
+//     // arr_push(&app->vertices, &v);
+//     // arr_push(&app->indices, &i);
+//     vert_hash* existing;
+//     HASH_FIND(hh, vhash, &unique_key, sizeof(uint64_t), existing);
+//     if(!existing){
+//       vert_hash* newVert = malloc(sizeof(vert_hash));
+//       newVert->id = unique_key;
+//       newVert->index = vertCounter++;
+//       arr_push(&app->vertices, &v);
+//       arr_push(&app->indices, &newVert->index);
+//       HASH_ADD(hh, vhash, id, sizeof(uint64_t), newVert);
+//     }else{
+//       arr_push(&app->indices, &existing->index);
+//     }
+//   }
+//   vert_hash *current, *temp;
+//   HASH_ITER(hh, vhash, current, temp){
+//     HASH_DEL(vhash, current);
+//     free(current);
+//   }
+//   HASH_CLEAR(hh, vhash);
+// }
 void createMesh(uint32_t w, uint32_t h, uint32_t f_w, uint32_t f_h){
   app->vertices = arr_create(sizeof(Vertex));
   app->indices = arr_create(sizeof(uint32_t));
