@@ -1,6 +1,5 @@
 #include <assert.h>
 #include <inttypes.h>
-#include <stb_image.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -12,6 +11,9 @@
 #include <string.h>
 #include "perlin/perlin.h"
 #include "camera.h"
+
+#define STB_IMAGE_IMPLEMENTATION
+#include "includes/stb_image.h"
 
 #define ROZ_DYNAMIC_ARRAY_IMPLEMENTATION
 #include "includes/roz_array.h"
